@@ -71,6 +71,8 @@ data class AppSettings(
     val newSongSongbook: String = "",
     /** Whether songs open in the simplified editor (title, author and one lyrics box) rather than the full one. */
     val simpleSongEditor: Boolean = false,
+    /** Whether the Songs tab keeps the live song's sections in a column of their own while another is browsed. */
+    val songSplitBrowse: Boolean = false,
     val schedulePanelWidthDp: Int = 280,
     val schedulePanelCollapsed: Boolean = false,
     val scheduleItemZoomPercent: Int = 100,

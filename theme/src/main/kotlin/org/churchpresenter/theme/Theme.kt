@@ -590,6 +590,9 @@ fun ChurchPresenterTheme(
             if (themeMode == ThemeMode.CUSTOM) customSemanticColors(it, customization) else it
         }
     }
+    val liveColor = remember(themeMode, systemDark, customization) {
+        liveColorFor(themeMode, systemDark, customization)
+    }
     val typography = remember(customization.fontFamily) {
         customization.fontFamily?.let(AppTypography::withFontFamily) ?: AppTypography
     }
@@ -608,6 +611,7 @@ fun ChurchPresenterTheme(
         val focusVisibility = LocalFocusVisibility.current ?: remember { FocusVisibility() }
         CompositionLocalProvider(
             LocalSemanticColors provides semanticColors,
+            LocalLiveColor provides liveColor,
             LocalFocusVisibility provides focusVisibility,
             LocalScrollbarStyle provides ScrollbarStyle(
                 minimalHeight = 16.dp,

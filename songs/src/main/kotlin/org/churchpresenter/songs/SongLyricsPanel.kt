@@ -59,6 +59,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import org.churchpresenter.sharedui.composables.SectionLabelRow
 import org.churchpresenter.sharedui.composables.ActionIconButton
+import org.churchpresenter.sharedui.composables.SplitBrowseChip
+import org.churchpresenter.theme.liveColor
+import org.churchpresenter.theme.onLiveColor
 import org.churchpresenter.sharedui.composables.AddToScheduleButton
 import org.churchpresenter.sharedui.composables.FocusHintBanner
 import org.churchpresenter.sharedui.composables.SearchKeyboardBanner
@@ -156,6 +159,8 @@ internal fun RowScope.SongLyricsPanel(
     onRenameLanguage: (slot: Int, name: String) -> Unit = { _, _ -> },
     /** Shows language [slot] in this panel, or hides it; the outputs are not affected. */
     onShowLanguageInPanel: (slot: Int, shown: Boolean) -> Unit = { _, _ -> },
+    /** Turns split browse on or off -- the live song in a column of its own. Null leaves the chip out. */
+    onToggleSplit: (() -> Unit)? = null,
 ) {
     val density = LocalDensity.current
     // Right panel — Lyrics display (fixed width, resizable via drag handle)
@@ -181,6 +186,8 @@ internal fun RowScope.SongLyricsPanel(
             onMoveLanguage = onMoveLanguage,
             onRenameLanguage = onRenameLanguage,
             onShowLanguageInPanel = onShowLanguageInPanel,
+            splitBrowse = appSettings.songSplitBrowse,
+            onToggleSplit = onToggleSplit,
         )
         FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost))
 
@@ -200,12 +207,12 @@ internal fun RowScope.SongLyricsPanel(
                 shape = AppShape(6.dp),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                 onClick = onBackToLiveSong,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.liveColor)
             ) {
                 Text(
                     backToLiveStr,
                     style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onError,
+                    color = MaterialTheme.onLiveColor,
                     maxLines = 1
                 )
             }
@@ -288,6 +295,8 @@ private fun LyricsActionBar(
     onMoveLanguage: (available: Int, index: Int, offset: Int) -> Unit,
     onRenameLanguage: (slot: Int, name: String) -> Unit,
     onShowLanguageInPanel: (slot: Int, shown: Boolean) -> Unit,
+    splitBrowse: Boolean = false,
+    onToggleSplit: (() -> Unit)? = null,
 ) {
     val editSongStr    = stringResource(Res.string.edit_song)
     val goLiveStr      = stringResource(Res.string.go_live)
@@ -339,6 +348,8 @@ private fun LyricsActionBar(
             ),
             modifier = Modifier.widthIn(min = 127.dp, max = 174.dp),
         )
+
+        if (onToggleSplit != null) SplitBrowseChip(splitBrowse) { onToggleSplit(); tabFocusRequester.requestFocus() }
 
         if (currentSong != null) {
             ActionIconButton(

@@ -142,6 +142,7 @@ internal class SongsTabController(
         // instant sendSongSection instead — reusing the isDifferentSong condition already computed above.
         if (goLive && idx in items.indices) sendToInstanceLink(items[idx], isDifferentSong)
         live.songId = song?.songId
+        live.song = song
         live.sectionIndex = if (titleSlide != null) -1 else viewModel.selectedSectionIndex.value
         live.lineIndex = if (titleSlide != null) 0 else viewModel.selectedLineIndex.value
     }

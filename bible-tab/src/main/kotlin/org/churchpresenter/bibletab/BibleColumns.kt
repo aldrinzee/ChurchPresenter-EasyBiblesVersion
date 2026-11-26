@@ -89,8 +89,10 @@ import org.churchpresenter.theme.sunken
 import org.churchpresenter.theme.keyboardFocusRing
 import org.churchpresenter.sharedui.composables.BibleListRowShape
 import org.churchpresenter.sharedui.composables.BibleVerseRowShape
-import org.churchpresenter.sharedui.composables.bibleListCard
 import org.churchpresenter.sharedui.composables.bibleLiveTint
+import org.churchpresenter.sharedui.composables.LiveColumnHeader
+import org.churchpresenter.sharedui.composables.liveColumnCard
+import org.churchpresenter.strings.generated.resources.live_preview_title
 import org.churchpresenter.sharedui.composables.bibleRowColors
 import org.churchpresenter.sharedui.composables.rememberRowHover
 import org.churchpresenter.sharedui.composables.rowPad
@@ -175,7 +177,9 @@ internal fun LiveChapterPanel(
     verses: List<String>,
     liveVerseNumbers: Set<Int>,
     onVerseClicked: ((verseNumber: Int) -> Unit)? = null,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** What is live, named in the column's heading -- "John 3". */
+    heading: String = "",
 ) {
     val listState = rememberLazyListState()
 
@@ -191,50 +195,55 @@ internal fun LiveChapterPanel(
         if (scrollAmount > 0f) listState.scroll { scrollBy(scrollAmount) }
     }
 
-    Box(modifier = modifier.fillMaxWidth().fillMaxHeight().bibleListCard()) {
-        LazyColumn(
-            state = listState,
-            modifier = Modifier.fillMaxWidth(),
-            contentPadding = PaddingValues(start = 8.dp, top = 8.dp, end = 12.dp, bottom = 10.dp),
-            verticalArrangement = Arrangement.spacedBy(rowPad(2.dp)),
-        ) {
-            itemsIndexed(verses) { _, verseStr ->
-                val verseNum = verseNumberOf(verseStr)
-                val isLive = verseNum != null && verseNum in liveVerseNumbers
-                val (hover, hovered) = rememberRowHover()
-                val numberInk = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
-                Text(
-                    text = styledVerseLine(verseStr, null, Color.Unspecified, numberInk),
-                    style = MaterialTheme.typography.bodyMedium.copy(
-                        lineHeight = MaterialTheme.typography.bodyMedium.fontSize * 1.55f,
-                    ),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clip(BibleVerseRowShape)
-                        .background(
-                            when {
-                                isLive -> bibleLiveTint()
-                                hovered -> bibleRowColors(selected = false, hovered = true).background
-                                else -> Color.Transparent
-                            }
-                        )
-                        .hoverable(hover)
-                        .then(
-                            if (onVerseClicked != null && verseNum != null)
-                                Modifier.clickable(interactionSource = hover, indication = null) {
-                                    onVerseClicked(verseNum)
+    Column(modifier = modifier.fillMaxWidth().fillMaxHeight().liveColumnCard()) {
+        LiveColumnHeader(stringResource(Res.string.live_preview_title), heading)
+        Box(modifier = Modifier.fillMaxWidth().weight(1f)) {
+            LazyColumn(
+                state = listState,
+                modifier = Modifier.fillMaxWidth(),
+                contentPadding = PaddingValues(start = 8.dp, top = 4.dp, end = 12.dp, bottom = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(rowPad(2.dp)),
+            ) {
+                itemsIndexed(verses) { _, verseStr ->
+                    val verseNum = verseNumberOf(verseStr)
+                    val isLive = verseNum != null && verseNum in liveVerseNumbers
+                    val (hover, hovered) = rememberRowHover()
+                    val numberInk = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f)
+                    Text(
+                        text = styledVerseLine(verseStr, null, Color.Unspecified, numberInk),
+                        style = MaterialTheme.typography.bodyMedium.copy(
+                            lineHeight = MaterialTheme.typography.bodyMedium.fontSize * 1.55f,
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(BibleVerseRowShape)
+                            .background(
+                                when {
+                                    isLive -> bibleLiveTint()
+                                    hovered -> bibleRowColors(selected = false, hovered = true).background
+                                    else -> Color.Transparent
                                 }
-                            else Modifier
-                        )
-                        .padding(start = rowPad(12.dp), top = rowPad(8.dp), end = rowPad(10.dp), bottom = rowPad(8.dp))
-                )
+                            )
+                            .hoverable(hover)
+                            .then(
+                                if (onVerseClicked != null && verseNum != null)
+                                    Modifier.clickable(interactionSource = hover, indication = null) {
+                                        onVerseClicked(verseNum)
+                                    }
+                                else Modifier
+                            )
+                            .padding(
+                                start = rowPad(12.dp), top = rowPad(8.dp), end = rowPad(10.dp), bottom = rowPad(8.dp),
+                            )
+                    )
+                }
             }
+            VerticalScrollbar(
+                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
+                adapter = rememberScrollbarAdapter(listState)
+            )
         }
-        VerticalScrollbar(
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight(),
-            adapter = rememberScrollbarAdapter(listState)
-        )
     }
 }
 

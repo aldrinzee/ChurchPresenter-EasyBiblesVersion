@@ -109,6 +109,8 @@
     <string name="shadow_opacity">Intensity (%)</string>
     <string name="hold_live">Hold Live</string>
     <string name="bible_split_browse_mode">Split Browse Mode</string>
+    <string name="split_browse_chip">Split</string>
+    <string name="split_browse_hint">Keep what is live in a column of its own while you browse</string>
     <string name="bible_split_long_verses">Split long verses across two slides</string>
     <string name="bible_split_long_verses_off">Off</string>
     <string name="words_suffix">words</string>

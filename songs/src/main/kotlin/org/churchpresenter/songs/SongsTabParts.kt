@@ -192,6 +192,8 @@ internal fun SongsTabController.SongsTabPanes(modifier: Modifier) {
         }
 
         SongLyricsSide(this)
+
+        if (showsLiveColumn) SongLiveColumn(this)
     }
 }
 
@@ -358,6 +360,7 @@ private fun SongsTabController.SongLyricsSide(row: RowScope) = with(row) {
         onShowLanguageInPanel = { slot, shown ->
             onSettingsChange { s -> s.withPanelLanguageShown(slot, shown) }
         },
+        onToggleSplit = { onSettingsChange { s -> s.copy(songSplitBrowse = !s.songSplitBrowse) } },
     )
 }
 

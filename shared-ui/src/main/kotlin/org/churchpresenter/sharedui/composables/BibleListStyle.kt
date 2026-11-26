@@ -33,6 +33,7 @@ import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.unit.dp
 import java.awt.Cursor
 import org.churchpresenter.theme.isDarkScheme
+import org.churchpresenter.theme.liveColor
 
 internal val BibleListCardShape = AppShape(14.dp)
 val BibleListRowShape = AppShape(9.dp)
@@ -65,7 +66,7 @@ internal fun bibleSelectedInk(): Color =
 
 @Composable
 @ReadOnlyComposable
-fun bibleLiveTint(): Color = MaterialTheme.colorScheme.error.copy(alpha = LIVE_TINT_ALPHA)
+fun bibleLiveTint(): Color = MaterialTheme.liveColor.copy(alpha = LIVE_TINT_ALPHA)
 
 @Composable
 @ReadOnlyComposable

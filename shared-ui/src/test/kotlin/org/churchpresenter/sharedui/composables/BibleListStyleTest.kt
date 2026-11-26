@@ -19,6 +19,7 @@ import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.dp
 import org.churchpresenter.theme.ChurchPresenterTheme
 import org.churchpresenter.theme.ThemeMode
+import org.churchpresenter.theme.liveColor
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
@@ -87,9 +88,9 @@ class BibleListStyleTest {
     }
 
     @Test
-    fun `the live tint is a faint wash of the error color`() {
-        val (tint, error) = read(ThemeMode.LIGHT) { bibleLiveTint() to MaterialTheme.colorScheme.error }
-        assertEquals(error.copy(alpha = tint.alpha), tint)
+    fun `the live tint is a faint wash of the theme's live color`() {
+        val (tint, live) = read(ThemeMode.LIGHT) { bibleLiveTint() to MaterialTheme.liveColor }
+        assertEquals(live.copy(alpha = tint.alpha), tint)
         assertTrue(tint.alpha < 0.5f)
     }
 

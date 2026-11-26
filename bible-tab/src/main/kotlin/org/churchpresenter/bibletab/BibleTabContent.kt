@@ -393,6 +393,7 @@ private fun ColumnScope.BibleBrowser(
                 isSplitActive = isSplitActive,
                 liveChapterVerses = liveChapterVerses,
                 liveVerseNumbers = liveVerseNumbers,
+                liveHeading = if (liveBookName.isBlank()) "" else "$liveBookName $liveChapterNum",
                 onLiveVerseClicked = { verseNum -> liveVerseClicked(viewModel, verseNum) },
                 verseHeader = { showLabel -> BibleTabVerseHeader(viewModel, showLabel) },
                 leadingColumn = bibleListColumn(showBibleList),

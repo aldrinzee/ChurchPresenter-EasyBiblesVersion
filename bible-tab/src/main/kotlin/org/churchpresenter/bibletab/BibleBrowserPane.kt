@@ -121,6 +121,8 @@ internal fun ColumnScope.BibleBrowserPane(
     verseHeader: @Composable (showLabel: Boolean) -> Unit,
     /** Whether picking a verse near the bottom scrolls the next ones into view (Settings → Bible). */
     verseScrollAhead: Boolean = true,
+    /** The live panel's heading in split mode -- the book and chapter that is live. */
+    liveHeading: String = "",
     /** Drawn left of the books, with its own drag handle -- the Bibles list, when it is on. */
     leadingColumn: (@Composable () -> Unit)? = null,
     /** Drawn under the verse pane, inside the same column — the history panel. */
@@ -208,7 +210,7 @@ internal fun ColumnScope.BibleBrowserPane(
                         }
                         LiveChapterPanel(
                             verses = liveChapterVerses,
-                            liveVerseNumbers = liveVerseNumbers,
+                            liveVerseNumbers = liveVerseNumbers, heading = liveHeading,
                             onVerseClicked = onLiveVerseClicked,
                             modifier = Modifier.width(with(density) { effectiveSplitWidth.toDp() }).fillMaxHeight(),
                         )
