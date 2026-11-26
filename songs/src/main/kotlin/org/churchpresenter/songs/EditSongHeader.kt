@@ -234,7 +234,7 @@ internal fun CardLabel(text: String) {
 
 /** A metadata field: its caption above, its value typed straight into the card. */
 @Composable
-private fun RowScope.FieldCard(
+internal fun RowScope.FieldCard(
     label: String,
     value: String,
     onValueChange: (String) -> Unit,
@@ -317,7 +317,7 @@ const val EDIT_SONG_NOTES_TAG = "editSongNotes"
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun RowScope.SongbookCard(
+internal fun RowScope.SongbookCard(
     songbook: String,
     songbooks: List<String>,
     isVisible: Boolean,

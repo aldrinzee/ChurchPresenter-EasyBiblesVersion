@@ -69,6 +69,8 @@ data class AppSettings(
      * the top of the songs folder -- no song book.
      */
     val newSongSongbook: String = "",
+    /** Whether songs open in the simplified editor (title, author and one lyrics box) rather than the full one. */
+    val simpleSongEditor: Boolean = false,
     val schedulePanelWidthDp: Int = 280,
     val schedulePanelCollapsed: Boolean = false,
     val scheduleItemZoomPercent: Int = 100,

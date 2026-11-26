@@ -71,7 +71,7 @@ internal fun MainDesktopScope.SongsTabPane() {
             }
         },
         titleSlideFor = ::titleSlideSection,
-        songEditor = { request -> AppSongEditor(request, theme, appSettings) },
+        songEditor = { request -> AppSongEditor(request, theme, appSettings, onSettingsChange) },
         onSettingsChange = onSettingsChange,
         onAddToSchedule = { songNumber, title, songbook, songId ->
             currentScheduleActions.addSong(songNumber, title, songbook, songId)

@@ -1811,6 +1811,14 @@
     <!-- Edit Song Dialog - Secondary Content -->
     <string name="add_new">Add New...</string>
     <string name="secondary_title">Language 2 Title</string>
+    <string name="simple_editor_open">Simple editor</string>
+    <string name="simple_editor_full_editor">Full editor</string>
+    <string name="simple_editor_lyrics">Lyrics</string>
+    <string name="simple_editor_help">Type a section name such as Verse 1, Chorus or Bridge on its own line to start a section. Leave an empty line to start a new slide.</string>
+    <string name="simple_editor_slides">Slides</string>
+    <string name="simple_editor_no_slides">The slides appear here as you type.</string>
+    <string name="simple_editor_untitled_section">Song</string>
+    <string name="simple_editor_slide_count">%1$d slides</string>
     <string name="duplicate_song_error">A song with this number and title already exists in this songbook</string>
     <string name="enter_secondary_lyrics_here">Enter Language 2 lyrics here...</string>
 

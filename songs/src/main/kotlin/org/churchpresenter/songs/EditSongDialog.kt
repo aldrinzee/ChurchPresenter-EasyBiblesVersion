@@ -37,6 +37,7 @@ import org.churchpresenter.strings.generated.resources.cancel
 import org.churchpresenter.strings.generated.resources.edit_song
 import org.churchpresenter.strings.generated.resources.new_song
 import org.churchpresenter.strings.generated.resources.save
+import org.churchpresenter.strings.generated.resources.simple_editor_open
 import org.churchpresenter.strings.generated.resources.song_stats
 import org.churchpresenter.strings.generated.resources.song_typical_live
 import org.churchpresenter.theme.AppShape
@@ -97,6 +98,11 @@ fun EditSongDialog(
      * editor's controls. Draws the content as it is by default.
      */
     windowContent: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
+    /**
+     * Opens the simplified editor over the song as typed so far; null leaves the footer's
+     * Simple editor button out.
+     */
+    onUseSimpleEditor: ((SongItem) -> Unit)? = null,
 ) {
     if (!isVisible || song == null) return
 
@@ -125,7 +131,8 @@ fun EditSongDialog(
                 languageNames = languageNames,
                 appSettings = appSettings,
                 onDismiss = onDismiss,
-                onSave = onSave
+                onSave = onSave,
+                onUseSimpleEditor = onUseSimpleEditor,
             )
         }
     }
@@ -174,7 +181,9 @@ fun EditSongContent(
     /** What the outputs draw by -- see [EditSongDialog]. */
     appSettings: AppSettings? = null,
     onDismiss: () -> Unit,
-    onSave: (SongItem, SongTuning) -> Unit
+    onSave: (SongItem, SongTuning) -> Unit,
+    /** See [EditSongDialog]. */
+    onUseSimpleEditor: ((SongItem) -> Unit)? = null,
 ) {
     val state = remember(isVisible, song) { EditSongState(song) }
     state.isNewSong = isNewSong
@@ -244,6 +253,7 @@ fun EditSongContent(
                     // A new song needs a title; with no song book it is kept at the top of the folder.
                     saveEnabled = !isDuplicate && (!isNewSong || state.title.isNotBlank()),
                     onDismiss = onDismiss,
+                    onUseSimpleEditor = onUseSimpleEditor?.let { open -> { open(state.toSongItem()) } },
                     onSave = {
                         val updatedSong = state.toSongItem()
                         onSave(updatedSong, tuningDraft.toSongTuning())
@@ -345,6 +355,7 @@ private fun EditSongFooter(
     typicalSeconds: Int?,
     saveEnabled: Boolean,
     onDismiss: () -> Unit,
+    onUseSimpleEditor: (() -> Unit)?,
     onSave: () -> Unit,
 ) {
     Row(
@@ -356,6 +367,11 @@ private fun EditSongFooter(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
+        if (onUseSimpleEditor != null) {
+            GhostButton(shape = AppShape(9.dp), onClick = onUseSimpleEditor) {
+                Text(stringResource(Res.string.simple_editor_open))
+            }
+        }
         val counts = stringResource(Res.string.song_stats, stats.sections, stats.lines, stats.words)
         val typical = typicalSeconds?.let { stringResource(Res.string.song_typical_live, formatDuration(it)) }
         Text(
