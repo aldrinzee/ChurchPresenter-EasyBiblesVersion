@@ -236,9 +236,14 @@ fun MediaTab(
     // would otherwise keep it, and Enter would press Load again.
     var rootFocused by remember { mutableStateOf(false) }
     LaunchedEffect(viewModel.mediaUrl, viewModel.isLoaded) { focusRequester.requestFocus() }
+    // Split view: the top card works a preview player of its own, and Go Live hands it over.
+    val split = appSettings.mediaSplitBrowse && presenterManager != null
+    val preview = remember { MediaViewModel() }
+    tab.splitLive = if (split) viewModel else null
+    val picked = if (split) preview else viewModel
     // Not for the media already on air: going live again would start it over.
-    val canGoLive = presenterManager != null && viewModel.isLoaded &&
-        !(presenterManager.isLive(Presenting.MEDIA) && presenterManager.mediaOnAir == viewModel.mediaUrl)
+    val canGoLive = presenterManager != null && picked.isLoaded &&
+        !(presenterManager.isLive(Presenting.MEDIA) && presenterManager.mediaOnAir == picked.mediaUrl)
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -249,13 +254,17 @@ fun MediaTab(
             .focusable()
             .onPreviewKeyEvent { keyEvent ->
                 tab.shortcuts.handleGoLiveKey(keyEvent, rootFocused, canGoLive) {
-                    presenterManager?.let { tab.goLive(viewModel, it) }
+                    presenterManager?.let { tab.goLive(picked, it) }
                 } || tab.handleKey(viewModel, keyEvent)
             }
     ) {
-        tab.MediaTopCard(viewModel)
-        // Seek bar and preview share one card.
-        tab.MediaPreviewCard(viewModel, previewOutputPicker, Modifier.weight(1f))
+        tab.MediaTopCard(picked)
+        if (split) {
+            tab.MediaSplitBody(live = viewModel, preview = preview, modifier = Modifier.weight(1f))
+        } else {
+            // Seek bar and preview share one card.
+            tab.MediaPreviewCard(viewModel, previewOutputPicker, Modifier.weight(1f))
+        }
     }
 }
 
@@ -441,7 +450,7 @@ internal fun TransportTooltip(text: String) {
  * clean at rest. Tap or drag anywhere on the track to seek.
  */
 @Composable
-private fun MediaSeekBar(
+internal fun MediaSeekBar(
     position: Long,
     duration: Long,
     bufferedPosition: Long,

@@ -77,6 +77,7 @@ import org.churchpresenter.strings.generated.resources.recent
 import org.churchpresenter.sharedui.composables.AddToScheduleButton
 import org.churchpresenter.sharedui.composables.SavePresetButton
 import org.churchpresenter.sharedui.composables.GoLiveButton
+import org.churchpresenter.sharedui.composables.SplitBrowseChip
 import org.churchpresenter.sharedui.composables.SegmentedButton
 import org.churchpresenter.core.models.schedule.ScheduleItem
 import org.churchpresenter.sharedui.models.Presenting
@@ -187,7 +188,7 @@ private fun MediaTabScope.MediaLocalSource(viewModel: MediaViewModel, modifier: 
                     } else {
                         Constants.MEDIA_TYPE_LOCAL
                     }
-                    if (presenterManager?.isLive(Presenting.MEDIA) == true) {
+                    if (presenterManager?.isLive(Presenting.MEDIA) == true && picksReplaceLive(viewModel)) {
                         presenterManager.requestClearDisplay()
                     }
                     viewModel.loadMedia(f.absolutePathString(), type)
@@ -259,7 +260,9 @@ private fun MediaTabScope.MediaUrlSource(viewModel: MediaViewModel, modifier: Mo
     RaisedButton(
         onClick = {
             if (urlInput.isNotBlank()) {
-                if (presenterManager?.isLive(Presenting.MEDIA) == true) presenterManager.requestClearDisplay()
+                if (presenterManager?.isLive(Presenting.MEDIA) == true && picksReplaceLive(viewModel)) {
+                    presenterManager.requestClearDisplay()
+                }
                 val url = urlInput.trim()
                 viewModel.loadMedia(url, Constants.MEDIA_TYPE_URL)
                 RecentMediaFiles.add(url)
@@ -285,7 +288,9 @@ private fun MediaTabScope.MediaUrlSource(viewModel: MediaViewModel, modifier: Mo
 @Composable
 private fun MediaTabScope.MediaSourceActions(viewModel: MediaViewModel) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-        if (viewModel.isLoaded) {
+        // Not in split view, where what is loaded here is only the preview; the Live column names
+        // what is playing.
+        if (viewModel.isLoaded && picksReplaceLive(viewModel)) {
             Text(
                 text = stringResource(Res.string.media_now_playing),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
@@ -313,6 +318,9 @@ private fun MediaTabScope.MediaSourceActions(viewModel: MediaViewModel) {
             )
         }
         if (presenterManager != null) {
+            SplitBrowseChip(appSettings.mediaSplitBrowse) {
+                onSettingsChange { s -> s.copy(mediaSplitBrowse = !s.mediaSplitBrowse) }
+            }
             GoLiveButton(
                 modifier = Modifier.guideTarget(GuideTargets.MEDIA_GO_LIVE),
                 onClick = { goLive(viewModel, presenterManager) },
@@ -433,7 +441,7 @@ private fun MediaTabScope.MediaRecentBar(viewModel: MediaViewModel) {
                                 ext in Constants.AUDIO_EXTENSIONS -> Constants.MEDIA_TYPE_AUDIO
                                 else -> Constants.MEDIA_TYPE_LOCAL
                             }
-                            if (presenterManager?.isLive(Presenting.MEDIA) == true) {
+                            if (presenterManager?.isLive(Presenting.MEDIA) == true && picksReplaceLive(viewModel)) {
                                 presenterManager.requestClearDisplay()
                             }
                             viewModel.loadMedia(path, type)
@@ -448,7 +456,20 @@ private fun MediaTabScope.MediaRecentBar(viewModel: MediaViewModel) {
 }
 
 /** Puts the loaded media on screen and starts it. */
-internal fun MediaTabScope.goLive(viewModel: MediaViewModel, output: MediaOutput) {
+/**
+ * Whether loading a clip into [viewModel] replaces what is on screen -- so the screen is cleared
+ * first. Not in split view, where a pick only loads the preview and the live clip plays on.
+ */
+internal fun MediaTabScope.picksReplaceLive(viewModel: MediaViewModel): Boolean =
+    splitLive == null || splitLive === viewModel
+
+internal fun MediaTabScope.goLive(picked: MediaViewModel, output: MediaOutput) {
+    // In split view [picked] is the preview: what it holds is loaded into the view model the
+    // outputs play, and the preview pauses so the two are not running side by side.
+    val viewModel = splitLive?.takeIf { it !== picked }?.also { live ->
+        live.loadMediaFromSchedule(picked.mediaUrl, picked.mediaTitle, picked.mediaType, picked.subtitleUrl)
+        picked.pause()
+    } ?: picked
     output.setPresentingMode(Presenting.MEDIA)
     output.setShowPresenterWindow(true)
     output.setCurrentMedia(viewModel.mediaUrl, viewModel.mediaType)

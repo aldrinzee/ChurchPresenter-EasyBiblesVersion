@@ -59,6 +59,12 @@ internal class MediaTabScope(
     var selectedSourceType by state::selectedSourceType
     var urlInput by state::urlInput
 
+    /**
+     * In split view, the view model the outputs play -- the top card then works a preview of its
+     * own, and Go Live hands what is previewed over to this one. Null outside split view.
+     */
+    var splitLive: MediaViewModel? = null
+
     /** Clear Output, play/pause and mute. */
     fun handleKey(viewModel: MediaViewModel, keyEvent: KeyEvent): Boolean {
         return if (keyEvent.type == KeyEventType.KeyDown) {
