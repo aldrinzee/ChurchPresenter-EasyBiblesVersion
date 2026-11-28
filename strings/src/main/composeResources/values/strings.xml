@@ -116,6 +116,10 @@
     <string name="menu_layout_swap">Swap schedule and live preview</string>
     <string name="menu_show_schedule">Show schedule</string>
     <string name="menu_show_live_preview">Show live preview</string>
+    <string name="menu_detach_schedule">Schedule in its own window</string>
+    <string name="menu_detach_live_preview">Live preview in its own window</string>
+    <string name="detached_schedule_title">Schedule — ChurchPresenter</string>
+    <string name="detached_preview_title">Live preview — ChurchPresenter</string>
     <string name="stacked_divider_hint">Drag to resize</string>
     <string name="split_preview_title">Preview</string>
     <string name="split_preview_empty">Click an item to preview it here</string>

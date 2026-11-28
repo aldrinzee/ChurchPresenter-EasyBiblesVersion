@@ -493,6 +493,8 @@ private fun MainWindowScope.mainLayoutMenu(): MainLayoutMenu = with(root) {
             swapped = appSettings.mainLayoutSwapped,
             scheduleShown = !current.schedulePanelCollapsed,
             previewShown = !current.previewPanelCollapsed,
+            scheduleDetached = appSettings.scheduleDetached,
+            previewDetached = appSettings.previewDetached,
         ),
         onChange = { picked ->
             val mode = if (picked.stacked) Constants.MAIN_LAYOUT_STACKED else Constants.MAIN_LAYOUT_COLUMNS
@@ -500,7 +502,12 @@ private fun MainWindowScope.mainLayoutMenu(): MainLayoutMenu = with(root) {
                 withSchedulePanelCollapsed(appSettings, maximized, !picked.scheduleShown),
                 maximized,
                 !picked.previewShown,
-            ).copy(mainLayoutMode = mode, mainLayoutSwapped = picked.swapped)
+            ).copy(
+                mainLayoutMode = mode,
+                mainLayoutSwapped = picked.swapped,
+                scheduleDetached = picked.scheduleDetached,
+                previewDetached = picked.previewDetached,
+            )
         },
     )
 }

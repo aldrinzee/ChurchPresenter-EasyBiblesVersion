@@ -7,6 +7,8 @@ import androidx.compose.ui.window.MenuBar
 import androidx.compose.ui.window.MenuBarScope
 import androidx.compose.ui.window.MenuScope
 import org.churchpresenter.strings.generated.resources.Res
+import org.churchpresenter.strings.generated.resources.menu_detach_live_preview
+import org.churchpresenter.strings.generated.resources.menu_detach_schedule
 import org.churchpresenter.strings.generated.resources.menu_show_live_preview
 import org.churchpresenter.strings.generated.resources.menu_show_schedule
 import org.churchpresenter.strings.generated.resources.menu_layout_swap
@@ -531,6 +533,8 @@ data class MainLayoutState(
     val swapped: Boolean,
     val scheduleShown: Boolean,
     val previewShown: Boolean,
+    val scheduleDetached: Boolean = false,
+    val previewDetached: Boolean = false,
 )
 
 @Composable
@@ -562,6 +566,17 @@ private fun MenuScope.LayoutMenu(layout: MainLayoutMenu) {
             text = stringResource(Res.string.menu_show_live_preview),
             checked = state.previewShown,
             onCheckedChange = { layout.onChange(state.copy(previewShown = it)) },
+        )
+        Separator()
+        CheckboxItem(
+            text = stringResource(Res.string.menu_detach_schedule),
+            checked = state.scheduleDetached,
+            onCheckedChange = { layout.onChange(state.copy(scheduleDetached = it)) },
+        )
+        CheckboxItem(
+            text = stringResource(Res.string.menu_detach_live_preview),
+            checked = state.previewDetached,
+            onCheckedChange = { layout.onChange(state.copy(previewDetached = it)) },
         )
     }
     Separator()

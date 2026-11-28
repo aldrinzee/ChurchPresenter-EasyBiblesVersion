@@ -87,7 +87,14 @@ internal fun MainDesktopPanels(
     appSettings: AppSettings,
     onSettingsChange: ((AppSettings) -> AppSettings) -> Unit,
     slots: MainDesktopPanelSlots,
+    /** Dresses a popped-out panel's window as the main one is; see [DetachedPanels]. */
+    windowFrame: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
+    /** Whether popped-out panels get their windows; off in tests, which have no display to open one on. */
+    opensWindows: Boolean = true,
 ) {
+    if (opensWindows) DetachedPanels(appSettings, onSettingsChange, slots, windowFrame)
+    // A panel in a window of its own leaves this one: no width, no handle, no room kept for it.
+    val (scheduleAway, previewAway) = appSettings.scheduleDetached to appSettings.previewDetached
     Column(modifier = Modifier.fillMaxSize()) {
         val density = LocalDensity.current
         val onSettingsChangeState = rememberUpdatedState(onSettingsChange)
@@ -159,8 +166,8 @@ internal fun MainDesktopPanels(
             // SideEffect below has clamped them down.
             fun panelCapPx(otherPanelPx: Float) = computePanelCapPx(availablePx, otherPanelPx, reservePx, absMaxPx)
 
-            val maxSchedulePx = panelCapPx(if (previewCollapsed) 0f else previewPanelPx)
-            val maxPreviewPx = panelCapPx(if (scheduleCollapsed) 0f else schedulePanelPx)
+            val maxSchedulePx = panelCapPx(if (previewCollapsed || previewAway) 0f else previewPanelPx)
+            val maxPreviewPx = panelCapPx(if (scheduleCollapsed || scheduleAway) 0f else schedulePanelPx)
 
             // Drag handlers below live across many separate gestures (their
             // pointerInput key no longer churns per-drag — see comment there), so
@@ -190,7 +197,7 @@ internal fun MainDesktopPanels(
             }
             val pieces = PanelPieces(
                 schedule = { fill ->
-                    if (isPanelRendered(scheduleCollapsed, scheduleVisibleFraction.value)) {
+                    if (!scheduleAway && isPanelRendered(scheduleCollapsed, scheduleVisibleFraction.value)) {
                         slots.scheduleSidebar(
                             if (fill != null) {
                                 fill.fillMaxHeight()
@@ -206,19 +213,19 @@ internal fun MainDesktopPanels(
                     }
                 },
                 scheduleHandle = { onRight ->
-                    PanelHandle(
+                    if (!scheduleAway) PanelHandle(
                         scheduleCollapsed, schedulePanelPxState, maxScheduleState, SCHEDULE_MIN_WIDTH, onRight,
                         ::saveScheduleWidth, toggleSchedule,
                     )
                 },
                 previewHandle = { onRight ->
-                    PanelHandle(
+                    if (!previewAway) PanelHandle(
                         previewCollapsed, previewPanelPxState, maxPreviewState, PREVIEW_MIN_WIDTH, onRight,
                         ::savePreviewWidth, togglePreview,
                     )
                 },
                 preview = {
-                    slots.previewSidebar(
+                    if (!previewAway) slots.previewSidebar(
                         PreviewPanelGeometry(
                             collapsed = previewCollapsed,
                             visibleFraction = previewVisibleFraction.value,
@@ -234,7 +241,8 @@ internal fun MainDesktopPanels(
             )
             val swapped = appSettings.mainLayoutSwapped
             if (appSettings.mainLayoutMode == Constants.MAIN_LAYOUT_STACKED) {
-                StackedPanels(pieces, swapped, scheduleCollapsed, previewCollapsed, appSettings, onSettingsChangeState)
+                val hidden = (scheduleCollapsed || scheduleAway) to (previewCollapsed || previewAway)
+                StackedPanels(pieces, swapped, hidden.first, hidden.second, appSettings, onSettingsChangeState)
             } else {
                 ColumnPanels(pieces, swapped)
             }

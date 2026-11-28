@@ -89,6 +89,12 @@ data class AppSettings(
     val mainLayoutSwapped: Boolean = false,
     /** The stacked layout's top row height, dragged by the user. */
     val stackedTopHeightDp: Int = 320,
+    /** Whether the schedule is popped out of the main window into a window of its own. */
+    val scheduleDetached: Boolean = false,
+    /** Whether the live preview is popped out of the main window into a window of its own. */
+    val previewDetached: Boolean = false,
+    val scheduleWindowBounds: FloatingWindowBounds = FloatingWindowBounds(),
+    val previewWindowBounds: FloatingWindowBounds = FloatingWindowBounds(width = 420),
     val schedulePanelWidthDp: Int = 280,
     val schedulePanelCollapsed: Boolean = false,
     val scheduleItemZoomPercent: Int = 100,
