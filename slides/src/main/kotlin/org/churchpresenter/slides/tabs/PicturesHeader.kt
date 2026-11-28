@@ -16,6 +16,7 @@ import androidx.compose.ui.draw.alpha
 import org.churchpresenter.sharedui.composables.AddToScheduleButton
 import org.churchpresenter.sharedui.composables.SavePresetButton
 import org.churchpresenter.sharedui.composables.GoLiveButton
+import org.churchpresenter.sharedui.composables.SplitBrowseChip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Column
@@ -160,6 +161,9 @@ private fun PicturesTabScope.PicturesFolderBar(viewModel: PicturesViewModel) {
             )
         }
         if (presenterManager != null) {
+            SplitBrowseChip(appSettings?.picturesSplitBrowse == true) {
+                onSettingsChange { s -> s.copy(picturesSplitBrowse = !s.picturesSplitBrowse) }
+            }
             GoLiveButton(
                 onClick = { viewModel.goLive(presenterManager, onInstanceLinkSendProject, wentLive) },
                 enabled = viewModel.images.isNotEmpty(),

@@ -130,6 +130,7 @@ internal fun PresentationTabScope.PresentationBody(viewModel: PresentationViewMo
                 }
             }
         }
+        if (appSettings.presentationSplitBrowse) PresentationSplitPane(viewModel, presenterManager)
     }
 }
 

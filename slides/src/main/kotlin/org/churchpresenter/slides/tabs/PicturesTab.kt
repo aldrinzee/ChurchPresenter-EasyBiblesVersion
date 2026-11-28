@@ -13,6 +13,8 @@ import org.churchpresenter.sharedui.composables.rememberFocusLostRescue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -115,7 +117,9 @@ fun PicturesTab(
 ) {
     val folderDialogTitle = stringResource(Res.string.select_image_folder_dialog)
     val focusRequester = remember { FocusRequester() }
+    val split = appSettings?.picturesSplitBrowse == true
     PicturesEffects(
+        split = split,
         viewModel = viewModel,
         focusRequester = focusRequester,
         selectedPictureItem = selectedPictureItem,
@@ -188,11 +192,16 @@ fun PicturesTab(
         tabScope.PicturesHeader(viewModel)
         FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost))
 
-        // ── Thumbnail grid ────────────────────────────────────────────
-        if (viewModel.images.isNotEmpty()) {
-            tabScope.PicturesGrid(viewModel)
-        } else {
-            PicturesEmptyState()
+        // ── Thumbnail grid, and in split view the Preview and Live column beside it ──
+        Row(Modifier.fillMaxSize()) {
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                if (viewModel.images.isNotEmpty()) {
+                    tabScope.PicturesGrid(viewModel)
+                } else {
+                    PicturesEmptyState()
+                }
+            }
+            if (split) PicturesSplitPane(viewModel, presenterManager)
         }
     }
 }
@@ -200,6 +209,8 @@ fun PicturesTab(
 /** Auto-scroll, loading a scheduled folder, and keeping the presenter in step. */
 @Composable
 private fun PicturesEffects(
+    /** Split view: picking a picture previews it, and only Go Live puts it on screen. */
+    split: Boolean,
     viewModel: PicturesViewModel,
     focusRequester: FocusRequester,
     selectedPictureItem: ScheduleItem.PictureItem?,
@@ -241,8 +252,10 @@ private fun PicturesEffects(
         }
     }
 
-    // Sync presenter image when selection or presenting mode changes
-    LaunchedEffect(viewModel.selectedImageIndex, presenterManager) {
+    // Sync presenter image when selection or presenting mode changes -- except in split view, where
+    // a pick is only a preview. A running slideshow still steps the screen there.
+    LaunchedEffect(viewModel.selectedImageIndex, presenterManager, split) {
+        if (split && !viewModel.isPlaying) return@LaunchedEffect
         presenterManager?.let { viewModel.syncWithPresenter(it) }
     }
 

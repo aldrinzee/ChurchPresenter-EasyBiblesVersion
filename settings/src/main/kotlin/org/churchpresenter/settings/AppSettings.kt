@@ -73,6 +73,12 @@ data class AppSettings(
     val simpleSongEditor: Boolean = false,
     /** Whether the Songs tab keeps the live song's sections in a column of their own while another is browsed. */
     val songSplitBrowse: Boolean = false,
+    /** Whether the Pictures tab previews a picture before it goes live, with what is live beside it. */
+    val picturesSplitBrowse: Boolean = false,
+    /** Whether the Presentation tab previews a slide before it goes live, with what is live beside it. */
+    val presentationSplitBrowse: Boolean = false,
+    /** Whether the Media tab previews a file before it plays on screen, with what is playing beside it. */
+    val mediaSplitBrowse: Boolean = false,
     val schedulePanelWidthDp: Int = 280,
     val schedulePanelCollapsed: Boolean = false,
     val scheduleItemZoomPercent: Int = 100,

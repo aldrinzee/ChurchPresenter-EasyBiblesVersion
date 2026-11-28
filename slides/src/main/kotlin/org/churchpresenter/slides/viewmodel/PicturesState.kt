@@ -22,6 +22,9 @@ internal class PicturesState(appSettings: AppSettings?) {
 
     val selectedFolder = mutableStateOf<File?>(null)
 
+    /** The picture last sent to the output from this tab -- what the split view's Live panel shows. */
+    val liveImagePath = mutableStateOf<String?>(null)
+
     /**
      * The primary's own folder path when this folder came from
      * [PicturesViewModel.loadPictureFromRemote], against the [File] it was stored under.
