@@ -32,6 +32,8 @@ import org.churchpresenter.app.churchpresenter.remote.shouldUseRemoteContent
 import org.churchpresenter.sharedui.utils.UrlOpener
 import org.churchpresenter.calendar.model.UpcomingLoad
 import org.churchpresenter.settings.InstanceLinkSettings
+import org.churchpresenter.settings.utils.Constants
+import org.churchpresenter.sharedui.utils.LocalMainWindowState
 import org.churchpresenter.calendar.ScheduleServiceLink
 
 /** The menu bar. */
@@ -45,6 +47,7 @@ internal fun MainWindowScope.AppMenuBar() {
             onZoomIn = { stepUiScale(zoomIn = true) },
             onZoomOut = { stepUiScale(zoomIn = false) },
             onActualSize = { applyUiScale(1f) },
+            layout = mainLayoutMenu(),
             onAbout = { showAboutDialog = true },
             onContactUs = { showContactDialog = true },
             onGettingStarted = { showSetupWizard = true },
@@ -475,6 +478,29 @@ private fun MainWindowScope.webAccessState(): WebAccessState = with(root) {
         onClearPresentation = {
             companionServer.clearPresentationState()
             presenterManager.requestClearDisplay()
+        },
+    )
+}
+
+/** View → Layout, read from and written to the settings; shown/hidden is the current window mode's. */
+@Composable
+private fun MainWindowScope.mainLayoutMenu(): MainLayoutMenu = with(root) {
+    val maximized = isMaximizedPlacement(LocalMainWindowState.current?.placement)
+    val current = if (maximized) appSettings.maximizedLayout else appSettings.windowedLayout
+    MainLayoutMenu(
+        state = MainLayoutState(
+            stacked = appSettings.mainLayoutMode == Constants.MAIN_LAYOUT_STACKED,
+            swapped = appSettings.mainLayoutSwapped,
+            scheduleShown = !current.schedulePanelCollapsed,
+            previewShown = !current.previewPanelCollapsed,
+        ),
+        onChange = { picked ->
+            val mode = if (picked.stacked) Constants.MAIN_LAYOUT_STACKED else Constants.MAIN_LAYOUT_COLUMNS
+            appSettings = withPreviewPanelCollapsed(
+                withSchedulePanelCollapsed(appSettings, maximized, !picked.scheduleShown),
+                maximized,
+                !picked.previewShown,
+            ).copy(mainLayoutMode = mode, mainLayoutSwapped = picked.swapped)
         },
     )
 }

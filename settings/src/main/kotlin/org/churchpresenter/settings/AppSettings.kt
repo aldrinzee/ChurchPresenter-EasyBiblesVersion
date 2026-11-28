@@ -79,6 +79,16 @@ data class AppSettings(
     val presentationSplitBrowse: Boolean = false,
     /** Whether the Media tab previews a file before it plays on screen, with what is playing beside it. */
     val mediaSplitBrowse: Boolean = false,
+    /**
+     * How the main window arranges its panels: [Constants.MAIN_LAYOUT_COLUMNS] (schedule, tabs and
+     * live preview side by side, as it always was) or [Constants.MAIN_LAYOUT_STACKED] (schedule and
+     * live preview on top, the tabs underneath, as EasyWorship lays them out).
+     */
+    val mainLayoutMode: String = Constants.MAIN_LAYOUT_COLUMNS,
+    /** Whether the schedule and the live preview trade sides: schedule on the right. */
+    val mainLayoutSwapped: Boolean = false,
+    /** The stacked layout's top row height, dragged by the user. */
+    val stackedTopHeightDp: Int = 320,
     val schedulePanelWidthDp: Int = 280,
     val schedulePanelCollapsed: Boolean = false,
     val scheduleItemZoomPercent: Int = 100,

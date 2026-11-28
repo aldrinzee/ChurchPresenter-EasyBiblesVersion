@@ -110,6 +110,13 @@
     <string name="hold_live">Hold Live</string>
     <string name="bible_split_browse_mode">Split Browse Mode</string>
     <string name="split_browse_chip">Split</string>
+    <string name="menu_layout">Layout</string>
+    <string name="menu_layout_columns">Side by side (classic)</string>
+    <string name="menu_layout_stacked">Schedule and live on top (EasyWorship style)</string>
+    <string name="menu_layout_swap">Swap schedule and live preview</string>
+    <string name="menu_show_schedule">Show schedule</string>
+    <string name="menu_show_live_preview">Show live preview</string>
+    <string name="stacked_divider_hint">Drag to resize</string>
     <string name="split_preview_title">Preview</string>
     <string name="split_preview_empty">Click an item to preview it here</string>
     <string name="split_preview_hint">Double-click or Go Live to show it on screen</string>
