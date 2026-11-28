@@ -56,6 +56,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.focus.FocusRequester
 import org.churchpresenter.sharedui.composables.SectionLabelRow
 import org.churchpresenter.sharedui.composables.ActionIconButton
@@ -191,31 +192,32 @@ internal fun RowScope.SongLyricsPanel(
         )
         FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost))
 
-        // "Back to Live" button — shown when browsing a different song than what's live.
+        // "Back to Live" button — live when browsing a different song than what's live.
         // Compares songId, not index/position, so this stays correct even when the live
         // song has been filtered out of the visible list by a search.
         //
-        // Hidden while the Edit Song dialog (or new/delete) is open: that dialog is a separate
-        // top-level window sitting in front of this panel, so the button's effect -- updating this
-        // panel's own selection -- happens somewhere the user looking at the dialog cannot see,
-        // and looks like it did nothing. There is nothing useful to "go back to" here until that
-        // dialog closes and this panel is visible again.
+        // Always drawn, greyed out when there is nothing to go back to: a button that came and
+        // went pushed the lyrics below it down and up again each time, under the operator's eye.
+        //
+        // Greyed out too while the Edit Song dialog (or new/delete) is open: that dialog is a
+        // separate top-level window in front of this panel, so the button's effect -- updating
+        // this panel's own selection -- would happen where the user cannot see it.
         val dialogOpen = dialogs.editing != null || dialogs.creatingNew || dialogs.deleting != null
-        val showBackToLive = isPresenting && live.songId != null && currentSong?.songId != live.songId
-        if (showBackToLive && !dialogOpen) {
-            RaisedButton(
-                shape = AppShape(6.dp),
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                onClick = onBackToLiveSong,
-                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.liveColor)
-            ) {
-                Text(
-                    backToLiveStr,
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.onLiveColor,
-                    maxLines = 1
-                )
-            }
+        val backToLiveEnabled =
+            isPresenting && live.songId != null && currentSong?.songId != live.songId && !dialogOpen
+        RaisedButton(
+            shape = AppShape(6.dp),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+            onClick = onBackToLiveSong,
+            enabled = backToLiveEnabled,
+            colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.liveColor)
+        ) {
+            Text(
+                backToLiveStr,
+                style = MaterialTheme.typography.labelMedium,
+                color = if (backToLiveEnabled) MaterialTheme.onLiveColor else Color.Unspecified,
+                maxLines = 1
+            )
         }
 
         // Navigation hint — only in line mode, and drawn from the live bindings so a rebind is
@@ -240,7 +242,7 @@ internal fun RowScope.SongLyricsPanel(
         // mid-service, which is the one control that must not move while something is live.
         if (searchFieldFocused) {
             SearchKeyboardBanner(somethingLive = isPresenting, onClick = onSearchBannerClick)
-        } else if (browsePausedHint && showBackToLive && !dialogOpen) {
+        } else if (browsePausedHint && backToLiveEnabled) {
             val shortcuts = LocalShortcuts.current
             FocusHintBanner(
                 text = stringResource(
