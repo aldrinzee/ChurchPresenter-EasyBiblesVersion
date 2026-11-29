@@ -117,6 +117,11 @@ internal fun ColumnScope.BibleBrowserPane(
     liveChapterVerses: List<String>,
     liveVerseNumbers: Set<Int>,
     onLiveVerseClicked: (Int) -> Unit,
+    /**
+     * A double-click in the live panel: on screen, even with the display taken off. Null while the
+     * display is on, where a single click already goes out and must not wait to rule a double out.
+     */
+    onLiveVerseDoubleClicked: ((Int) -> Unit)? = null,
     /** The verse card's header: its label (when [showLabel]) and the actions beside it. */
     verseHeader: @Composable (showLabel: Boolean) -> Unit,
     /** Whether picking a verse near the bottom scrolls the next ones into view (Settings → Bible). */
@@ -211,7 +216,7 @@ internal fun ColumnScope.BibleBrowserPane(
                         LiveChapterPanel(
                             verses = liveChapterVerses,
                             liveVerseNumbers = liveVerseNumbers, heading = liveHeading,
-                            onVerseClicked = onLiveVerseClicked,
+                            onVerseClicked = onLiveVerseClicked, onVerseDoubleClicked = onLiveVerseDoubleClicked,
                             modifier = Modifier.width(with(density) { effectiveSplitWidth.toDp() }).fillMaxHeight(),
                         )
                     }

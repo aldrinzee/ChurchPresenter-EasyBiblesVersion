@@ -2,7 +2,7 @@ package org.churchpresenter.songs
 
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -21,7 +21,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -52,16 +55,25 @@ import org.jetbrains.compose.resources.stringResource
  * puts that section of the live song on screen without moving the browsing selection.
  */
 
-/** The song on screen, when split browse has something to show. */
+/**
+ * The song last put on screen, when split browse has something to show -- kept after the display is
+ * cleared or hidden, so a double-click can bring it back.
+ */
 internal val SongsTabController.liveSong: SongItem?
     get() {
         val id = live.songId ?: return null
-        if (!isPresenting) return null
         return live.song?.takeIf { it.songId == id }
             ?: viewModel.allSongItemsState.value.firstOrNull { it.songId == id }
     }
 
-/** Whether the live column is drawn: split browse is on and a song is on screen. */
+/**
+ * The operator has taken the song off screen -- Clear Display, or Toggle Displays off. A single
+ * click in the live column then only marks a section; a double-click or Go Live puts it back.
+ */
+internal val SongsTabController.displayOff: Boolean
+    get() = !isPresenting || !outputVisible
+
+/** Whether the live column is drawn: split browse is on and a song has been on screen. */
 internal val SongsTabController.showsLiveColumn: Boolean
     get() = appSettings.songSplitBrowse && liveSong != null
 
@@ -91,7 +103,9 @@ internal fun SongsTabController.showLiveSection(index: Int) {
 internal fun SongsTabController.SongLiveColumn(row: RowScope) = with(row) {
     val song = liveSong ?: return@with
     val sections = remember(song, appSettings) { viewModel.getLyricSections(song) }
-    val liveIndex = if (live.titleSlideSelected) -1 else live.sectionIndex
+    // Off screen, nothing is live: the section last shown is not tinted as if it were.
+    val liveIndex = if (live.titleSlideSelected || displayOff) -1 else live.sectionIndex
+    var marked by remember(song.songId) { mutableIntStateOf(-1) }
     val untitled = stringResource(Res.string.simple_editor_untitled_section)
     val listState = rememberLazyListState()
     LaunchedEffect(liveIndex, song.songId) {
@@ -112,7 +126,15 @@ internal fun SongsTabController.SongLiveColumn(row: RowScope) = with(row) {
                 verticalArrangement = Arrangement.spacedBy(rowPad(4.dp)),
             ) {
                 itemsIndexed(sections) { index, section ->
-                    LiveSectionRow(section, untitled, isLive = index == liveIndex) { showLiveSection(index) }
+                    LiveSectionRow(
+                        section, untitled,
+                        isLive = index == liveIndex,
+                        isMarked = index == marked,
+                        onClick = { if (displayOff) marked = index else { marked = -1; showLiveSection(index) } },
+                        // Only while off screen: on screen a click goes out at once, and a double
+                        // handler would hold every click back to rule a double-click out first.
+                        onDoubleClick = if (displayOff) { { marked = -1; showLiveSection(index) } } else null,
+                    )
                 }
             }
             VerticalScrollbar(
@@ -124,7 +146,14 @@ internal fun SongsTabController.SongLiveColumn(row: RowScope) = with(row) {
 }
 
 @Composable
-private fun LiveSectionRow(section: LyricSection, untitled: String, isLive: Boolean, onClick: () -> Unit) {
+private fun LiveSectionRow(
+    section: LyricSection,
+    untitled: String,
+    isLive: Boolean,
+    isMarked: Boolean,
+    onClick: () -> Unit,
+    onDoubleClick: (() -> Unit)?,
+) {
     val (hover, hovered) = rememberRowHover()
     val name = section.header?.let(::sectionLabelOf) ?: untitled
     val label = if (section.slideCount > 1) "$name ${section.slideIndex + 1}/${section.slideCount}" else name
@@ -135,12 +164,17 @@ private fun LiveSectionRow(section: LyricSection, untitled: String, isLive: Bool
             .background(
                 when {
                     isLive -> bibleLiveTint()
-                    hovered -> bibleRowColors(selected = false, hovered = true).background
+                    isMarked || hovered -> bibleRowColors(selected = isMarked, hovered = hovered).background
                     else -> Color.Transparent
                 },
             )
             .hoverable(hover)
-            .clickable(interactionSource = hover, indication = null, onClick = onClick)
+            .combinedClickable(
+                interactionSource = hover,
+                indication = null,
+                onClick = onClick,
+                onDoubleClick = onDoubleClick,
+            )
             .padding(horizontal = rowPad(10.dp), vertical = rowPad(6.dp)),
     ) {
         Text(

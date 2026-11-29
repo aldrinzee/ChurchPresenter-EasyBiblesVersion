@@ -101,6 +101,13 @@ internal class BibleTabScope(
     val selectedModeIndex get() = states.selectedModeIndex.value
     val verseSelectionToken get() = states.verseSelectionToken.value
     val currentIsPresenting get() = currentIsPresentingState.value
+
+    /**
+     * The operator has taken the Bible off screen -- Clear Display, or Toggle Displays off. A single
+     * click or a step key in the live panel then only marks the verse; only a double-click or Go Live
+     * puts it back on screen.
+     */
+    val displayOff get() = !currentIsPresenting || !ui.outputVisible
     val splitBrowseMode get() = appSettings.bibleSettings.splitBrowseMode
     val isSplitActive get() = splitBrowseMode
     val crossRefsAvailable get() = appSettings.bibleSettings.crossReferencesEnabled
@@ -337,6 +344,8 @@ internal class BibleLiveNavState {
 /** The history panel, detection list and search field state the tab remembers. */
 @Stable
 internal class BibleTabUiState {
+    /** Whether the output windows are showing -- off after the operator's Toggle Displays. */
+    var outputVisible by mutableStateOf(true)
     var historyExpanded by mutableStateOf(true)
     var selectedHistoryIdx by mutableStateOf(-1)
     var selectedDetectionIdx by mutableStateOf(0)

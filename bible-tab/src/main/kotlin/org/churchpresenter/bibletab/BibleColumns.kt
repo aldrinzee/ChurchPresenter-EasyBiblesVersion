@@ -6,6 +6,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Arrangement
@@ -178,6 +179,8 @@ internal fun LiveChapterPanel(
     liveVerseNumbers: Set<Int>,
     onVerseClicked: ((verseNumber: Int) -> Unit)? = null,
     modifier: Modifier = Modifier,
+    /** A double-click: always puts the verse on screen, whatever the display was left as. */
+    onVerseDoubleClicked: ((verseNumber: Int) -> Unit)? = null,
     /** What is live, named in the column's heading -- "John 3". */
     heading: String = "",
 ) {
@@ -228,9 +231,12 @@ internal fun LiveChapterPanel(
                             .hoverable(hover)
                             .then(
                                 if (onVerseClicked != null && verseNum != null)
-                                    Modifier.clickable(interactionSource = hover, indication = null) {
-                                        onVerseClicked(verseNum)
-                                    }
+                                    Modifier.combinedClickable(
+                                        interactionSource = hover,
+                                        indication = null,
+                                        onDoubleClick = onVerseDoubleClicked?.let { { it(verseNum) } },
+                                        onClick = { onVerseClicked(verseNum) },
+                                    )
                                 else Modifier
                             )
                             .padding(

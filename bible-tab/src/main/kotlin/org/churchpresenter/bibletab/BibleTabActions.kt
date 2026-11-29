@@ -67,7 +67,14 @@ internal fun BibleTabScope.scheduleCurrentVerse(viewModel: BibleViewModel) {
 }
 
 /** A verse clicked in the split-browse live panel goes straight to the output. */
-internal fun BibleTabScope.liveVerseClicked(viewModel: BibleViewModel, verseNum: Int) {
+internal fun BibleTabScope.liveVerseClicked(viewModel: BibleViewModel, verseNum: Int, goLive: Boolean = false) {
+    // With the display taken off, a single click only marks the verse: the screen stays as the
+    // operator left it until a double-click or Go Live.
+    if (displayOff && !goLive) {
+        liveVerseNumbers = setOf(verseNum)
+        liveNavTargetVerse = verseNum
+        return
+    }
     scope.launch {
         val shown = viewModel.getVersesForDisplay(liveBookName, liveChapterNum, verseNum)
         if (shown.isNotEmpty()) {

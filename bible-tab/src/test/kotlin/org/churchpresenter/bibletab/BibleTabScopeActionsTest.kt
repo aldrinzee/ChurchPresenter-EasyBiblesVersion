@@ -99,6 +99,8 @@ class BibleTabScopeActionsTest {
         statistics: BibleVerseStatistics? = null,
         stt: STTManager? = null,
         withCallbacks: Boolean = true,
+        /** Whether the Bible is on screen -- the live panel goes out on a click only while it is. */
+        presenting: Boolean = false,
     ): BibleTabScope {
         var built: BibleTabScope? = null
         setContent {
@@ -133,7 +135,7 @@ class BibleTabScopeActionsTest {
                         Density(1f), true, mutableStateOf({}),
                     ),
                     displayedVersesState = mutableStateOf(emptyList()),
-                    currentIsPresentingState = mutableStateOf(false),
+                    currentIsPresentingState = mutableStateOf(presenting),
                     scope = coroutines,
                     shortcuts = ShortcutMap.DEFAULT,
                 )
@@ -360,7 +362,7 @@ class BibleTabScopeActionsTest {
     fun `a live-panel verse goes out and releases a hold`() = runComposeUiTest {
         val calls = Calls()
         val output = FakeBibleOutput().apply { setBibleHold(true) }
-        val tab = scope(calls, output = output, statistics = counting(calls))
+        val tab = scope(calls, output = output, statistics = counting(calls), presenting = true)
         tab.liveBookName = "Genesis"
         tab.liveChapterNum = 1
 

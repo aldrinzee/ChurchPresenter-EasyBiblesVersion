@@ -52,6 +52,7 @@ internal fun MainDesktopScope.BibleTabPane() {
         sttManager = sttManager,
         engineStatus = bibleEngineClient,
         showBibleList = live.devMode,
+        outputVisible = presenterManager.showPresenterWindow.value,
     )
 }
 
@@ -88,6 +89,7 @@ internal fun MainDesktopScope.SongsTabPane() {
         onLineIndexChanged = live.onLineIndexChanged,
         onPresenting = live.presenting,
         isPresenting = slideContent == Presenting.LYRICS,
+        outputVisible = presenterManager.showPresenterWindow.value,
         // Likewise :songs' seam.
         playCounts = remember(statisticsManager) { statisticsManager?.let { SongPlayCounts(it::getSongPlayCount) } },
         dialogDismissSignal = dialogDismissSignal

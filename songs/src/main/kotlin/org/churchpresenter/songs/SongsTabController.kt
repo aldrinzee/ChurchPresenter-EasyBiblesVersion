@@ -42,6 +42,7 @@ internal class SongsTabController(
     // are skipped unless something they read has changed.
     var appSettings by mutableStateOf(AppSettings())
     var isPresenting by mutableStateOf(false)
+    var outputVisible by mutableStateOf(true)
     var onAddToSchedule by mutableStateOf<AddSongToSchedule?>(null)
     var onPresenting by mutableStateOf<(Presenting) -> Unit>({})
     var typicalSongSeconds by mutableStateOf<(SongItem) -> Int?>({ null })

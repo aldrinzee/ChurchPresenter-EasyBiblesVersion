@@ -75,6 +75,8 @@ fun SongsTab(
     onLineIndexChanged: (Int) -> Unit = {},
     onPresenting: (Presenting) -> Unit = { Presenting.NONE },
     isPresenting: Boolean = false,
+    /** Whether the output windows are showing -- off after the operator's Toggle Displays. */
+    outputVisible: Boolean = true,
     playCounts: SongPlayCounts? = null,
     dialogDismissSignal: Int = 0,
 ) {
@@ -93,6 +95,7 @@ fun SongsTab(
     val controller = remember(viewModel, dialogs, live) { SongsTabController(viewModel, dialogs, live) }
     controller.appSettings = appSettings
     controller.isPresenting = isPresenting
+    controller.outputVisible = outputVisible
     controller.titleSlideFor = titleSlideFor
     controller.onSongWentLive = onSongWentLive
     controller.onInstanceLinkSendProject = onInstanceLinkSendProject

@@ -398,6 +398,7 @@ private fun ColumnScope.BibleBrowser(
                 liveVerseNumbers = liveVerseNumbers,
                 liveHeading = if (liveBookName.isBlank()) "" else "$liveBookName $liveChapterNum",
                 onLiveVerseClicked = { verseNum -> liveVerseClicked(viewModel, verseNum) },
+                onLiveVerseDoubleClicked = liveDoubleClick(viewModel),
                 verseHeader = { showLabel -> BibleTabVerseHeader(viewModel, showLabel) },
                 leadingColumn = bibleListColumn(showBibleList),
             ) {
@@ -406,6 +407,13 @@ private fun ColumnScope.BibleBrowser(
         }
     }
 }
+
+/**
+ * A double-click in the live panel, which puts the verse on screen -- offered only while the display
+ * is taken off, since on screen a single click already goes out and a double handler would delay it.
+ */
+private fun BibleTabScope.liveDoubleClick(viewModel: BibleViewModel): ((Int) -> Unit)? =
+    if (displayOff) { verseNum -> liveVerseClicked(viewModel, verseNum, goLive = true) } else null
 
 /** The Bibles list for the browser's leading column, or null when it is off. */
 private fun BibleTabScope.bibleListColumn(show: Boolean): (@Composable () -> Unit)? = if (!show) null else {
