@@ -190,8 +190,6 @@ internal fun RowScope.SongLyricsPanel(
             splitBrowse = appSettings.songSplitBrowse,
             onToggleSplit = onToggleSplit,
         )
-        FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost))
-
         // "Back to Live" button — live when browsing a different song than what's live.
         // Compares songId, not index/position, so this stays correct even when the live
         // song has been filtered out of the visible list by a search.
@@ -242,7 +240,9 @@ internal fun RowScope.SongLyricsPanel(
         // mid-service, which is the one control that must not move while something is live.
         // One slot, always filled: the search banner, greyed out when the caret is elsewhere, or the
         // paused-browse hint in its place -- so neither coming nor going moves the words below.
-        if (!searchFieldFocused && browsePausedHint && backToLiveEnabled) {
+        if (focusRescue.bannerVisible) {
+            FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost))
+        } else if (!searchFieldFocused && browsePausedHint && backToLiveEnabled) {
             val shortcuts = LocalShortcuts.current
             FocusHintBanner(
                 text = stringResource(

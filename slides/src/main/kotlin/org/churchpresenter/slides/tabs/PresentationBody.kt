@@ -155,7 +155,8 @@ private fun PresentationTabScope.PresentationSlideGrid(viewModel: PresentationVi
     // Focus-lost rescue: arrow keys and clicker keys only reach this tab's
     // key handler while something inside the tab holds keyboard focus AND the
     // window itself is focused. One click on the banner brings both back.
-    FocusLostBanner(focusRescue, stringResource(Res.string.presentation_focus_lost))
+    // Kept in place, greyed out while focus is healthy, so the grid below never jumps.
+    FocusLostBanner(focusRescue, stringResource(Res.string.presentation_focus_lost), keepsPlace = true)
     LazyVerticalGrid(
         columns = GridCells.Adaptive(minSize = 200.dp),
         modifier = gridModifier

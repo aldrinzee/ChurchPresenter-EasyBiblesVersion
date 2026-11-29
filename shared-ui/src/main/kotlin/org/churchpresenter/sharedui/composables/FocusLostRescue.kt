@@ -31,7 +31,7 @@ import java.awt.Window as AwtWindow
 import org.churchpresenter.theme.components.RaisedButton
 
 /** The banner's gap from what is above and below it. */
-private val BANNER_GAP = 8.dp
+internal val BANNER_GAP = 8.dp
 private const val RESCUE_ATTEMPTS = 10
 private const val RESCUE_INTERVAL_MS = 100L
 
@@ -78,7 +78,10 @@ fun rememberFocusLostRescue(
     return state
 }
 
-/** The rescue banner. Renders nothing while focus is healthy. */
+/**
+ * The rescue banner. Renders nothing while focus is healthy -- or, with [keepsPlace], stays drawn
+ * greyed out, so its coming and going never moves what is under it.
+ */
 @Composable
 fun FocusLostBanner(
     state: FocusLostRescueState,
@@ -86,9 +89,16 @@ fun FocusLostBanner(
     modifier: Modifier = Modifier,
     /** See [FocusHintBanner]. */
     topPadding: Dp = BANNER_GAP,
+    keepsPlace: Boolean = false,
 ) {
-    if (!state.bannerVisible) return
-    FocusHintBanner(text = text, onClick = { state.rescue() }, modifier = modifier, topPadding = topPadding)
+    if (!state.bannerVisible && !keepsPlace) return
+    FocusHintBanner(
+        text = text,
+        onClick = { state.rescue() },
+        modifier = modifier,
+        topPadding = topPadding,
+        enabled = state.bannerVisible,
+    )
 }
 
 /**

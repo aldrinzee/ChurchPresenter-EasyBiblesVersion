@@ -2,6 +2,7 @@ package org.churchpresenter.sharedui.composables
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.Dp
 import org.churchpresenter.sharedui.models.ShortcutAction
 import org.churchpresenter.sharedui.utils.LocalShortcuts
 import org.churchpresenter.sharedui.utils.labelOrUnbound
@@ -29,6 +30,8 @@ fun SearchKeyboardBanner(
      * not, so it never comes and goes and moves what is under it.
      */
     active: Boolean = true,
+    /** See [FocusHintBanner]. */
+    topPadding: Dp = BANNER_GAP,
 ) {
     val shortcuts = LocalShortcuts.current
     val goLive = shortcuts.labelOrUnbound(ShortcutAction.GO_LIVE)
@@ -41,5 +44,5 @@ fun SearchKeyboardBanner(
     } else {
         stringResource(Res.string.keyboard_home_search, goLive)
     }
-    FocusHintBanner(text = text, onClick = onClick, modifier = modifier, enabled = active)
+    FocusHintBanner(text = text, onClick = onClick, modifier = modifier, topPadding = topPadding, enabled = active)
 }

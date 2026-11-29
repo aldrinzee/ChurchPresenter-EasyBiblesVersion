@@ -311,14 +311,7 @@ private fun ColumnScope.BibleBrowser(
 
         // No top gap of its own: the search card above already ends in an 8dp margin, which
         // matches the banner's 8dp below.
-        FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost), topPadding = 0.dp)
-        // The other way the step keys stand down: the caret is in the search box, browsing. Always
-        // drawn, greyed out until then, so the lists under it never move.
-        SearchKeyboardBanner(
-            somethingLive = currentIsPresenting,
-            onClick = { switchSearchLive(viewModel) },
-            active = searchFieldFocused,
-        )
+        KeyboardBanner(viewModel, focusRescue)
 
         // Provided rather than passed: the verse row that draws it is five levels down.
         CompositionLocalProvider(
@@ -405,6 +398,27 @@ private fun ColumnScope.BibleBrowser(
                 BibleTabHistory(viewModel)
             }
         }
+    }
+}
+
+/**
+ * The one banner place above the lists, always filled so they never move: the focus rescue when the
+ * keys have been lost, else the search banner, lit while the caret is in the search box.
+ */
+@Composable
+private fun BibleTabScope.KeyboardBanner(viewModel: BibleViewModel, focusRescue: FocusLostRescueState) {
+    // One place, always filled, so the lists under it never move: the focus rescue when the keys
+    // have been lost, else the search banner -- lit while the caret is in the search box, the
+    // other way the step keys stand down, and greyed out otherwise.
+    if (focusRescue.bannerVisible) {
+        FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost), topPadding = 0.dp)
+    } else {
+        SearchKeyboardBanner(
+            somethingLive = currentIsPresenting,
+            onClick = { switchSearchLive(viewModel) },
+            active = searchFieldFocused,
+            topPadding = 0.dp,
+        )
     }
 }
 

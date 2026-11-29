@@ -190,7 +190,8 @@ fun PicturesTab(
             }
     ) {
         tabScope.PicturesHeader(viewModel)
-        FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost))
+        // Kept in place, greyed out while focus is healthy, so the grid below never jumps.
+        FocusLostBanner(focusRescue, stringResource(Res.string.tab_focus_lost), keepsPlace = true)
 
         // ── Thumbnail grid, and in split view the Preview and Live column beside it ──
         Row(Modifier.fillMaxSize()) {
