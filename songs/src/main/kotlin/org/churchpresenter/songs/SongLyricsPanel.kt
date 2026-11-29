@@ -240,9 +240,9 @@ internal fun RowScope.SongLyricsPanel(
         // Sits here, directly above the words, rather than up with the rescue banner: it comes and
         // goes on every search, and higher up it would shove the Back to Live button down the panel
         // mid-service, which is the one control that must not move while something is live.
-        if (searchFieldFocused) {
-            SearchKeyboardBanner(somethingLive = isPresenting, onClick = onSearchBannerClick)
-        } else if (browsePausedHint && backToLiveEnabled) {
+        // One slot, always filled: the search banner, greyed out when the caret is elsewhere, or the
+        // paused-browse hint in its place -- so neither coming nor going moves the words below.
+        if (!searchFieldFocused && browsePausedHint && backToLiveEnabled) {
             val shortcuts = LocalShortcuts.current
             FocusHintBanner(
                 text = stringResource(
@@ -251,6 +251,12 @@ internal fun RowScope.SongLyricsPanel(
                     shortcuts.labelOrUnbound(ShortcutAction.SWITCH_SEARCH_LIVE),
                 ),
                 onClick = onBackToLiveSong,
+            )
+        } else {
+            SearchKeyboardBanner(
+                somethingLive = isPresenting,
+                onClick = onSearchBannerClick,
+                active = searchFieldFocused,
             )
         }
 

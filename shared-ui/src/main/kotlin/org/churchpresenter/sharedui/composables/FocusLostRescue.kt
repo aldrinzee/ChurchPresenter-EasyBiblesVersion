@@ -110,9 +110,12 @@ fun FocusHintBanner(
      * own -- a tab's top card does -- so the banner is not twice as far from it as from what follows.
      */
     topPadding: Dp = BANNER_GAP,
+    /** False greys the banner out and stops its click, for one that keeps its place when idle. */
+    enabled: Boolean = true,
 ) {
     RaisedButton(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 16.dp, end = 16.dp, top = topPadding, bottom = BANNER_GAP)

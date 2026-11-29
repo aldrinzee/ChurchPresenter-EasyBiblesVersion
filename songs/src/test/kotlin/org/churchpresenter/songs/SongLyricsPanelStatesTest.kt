@@ -6,6 +6,7 @@ import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isEnabled
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import org.churchpresenter.settings.SongSettings
@@ -73,14 +74,18 @@ class SongLyricsPanelStatesTest {
 
     @Test
     fun `the caret in the search box raises the hint, and clicking it hands the keys back`() = songsTab { _, _ ->
+        // The banner is always drawn, so the words under it never move; what changes is whether it is lit.
+        assertFalse(has(hasText(searchHint, substring = true) and isEnabled()))
+
         searchBox().performClick()
         waitForIdle()
-        assertTrue(has(hasText(searchHint, substring = true)))
+        assertTrue(has(hasText(searchHint, substring = true) and isEnabled()))
 
         onNodeWithText(searchHint, substring = true).performClick()
         waitForIdle()
 
-        assertFalse(has(hasText(searchHint, substring = true)))
+        assertFalse(has(hasText(searchHint, substring = true) and isEnabled()))
+        assertTrue(has(hasText(searchHint, substring = true)), "greyed out, not gone")
     }
 
     @Test
