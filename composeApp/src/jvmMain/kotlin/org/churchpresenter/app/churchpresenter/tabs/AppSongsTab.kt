@@ -59,6 +59,7 @@ fun AppSongEditor(
             onDismiss = request.onDismiss,
             onSave = { saved -> request.onSave(saved, request.tuning) },
             onUseFullEditor = { typed -> switchEditor(simple = false, typed) },
+            saveError = request.saveError,
             windowContent = { content -> GuideSpotlightHost(Modifier.fillMaxSize()) { content() } },
         )
         return
@@ -84,6 +85,7 @@ fun AppSongEditor(
         // The editor's own spotlight: Wick's song translation and chords tours ring its controls.
         windowContent = { content -> GuideSpotlightHost(Modifier.fillMaxSize()) { content() } },
         onUseSimpleEditor = { typed -> switchEditor(simple = true, typed) },
+        saveError = request.saveError,
     )
 }
 

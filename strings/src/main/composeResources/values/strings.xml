@@ -5018,4 +5018,6 @@
     <string name="setting_field_y_percent">Y percent</string>
     <string name="setting_field_zone_sizes">Zone sizes</string>
     <string name="setting_field_zone_styles">Zone styles</string>
+    <string name="song_save_failed">The song could not be saved in %1$s. Check that the folder exists and that you can write to it.</string>
+    <string name="song_save_remote">Songs cannot be saved here while this computer follows another one's song library.</string>
 </resources>

@@ -23,4 +23,6 @@ data class SongEditorRequest(
     val languageNames: List<String>,
     val onDismiss: () -> Unit,
     val onSave: (SongItem, SongTuning) -> Unit,
+    /** Why the last Save did not go through -- shown in the editor, which stays open -- or null. */
+    val saveError: String? = null,
 )

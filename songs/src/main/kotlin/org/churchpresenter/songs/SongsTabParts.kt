@@ -39,6 +39,8 @@ import androidx.compose.ui.unit.dp
 import org.churchpresenter.strings.generated.resources.Res
 import org.churchpresenter.strings.generated.resources.all_song_books
 import org.churchpresenter.strings.generated.resources.contains
+import org.churchpresenter.strings.generated.resources.song_save_failed
+import org.churchpresenter.strings.generated.resources.song_save_remote
 import org.churchpresenter.strings.generated.resources.exact_match
 import org.churchpresenter.strings.generated.resources.back_to_live
 import org.churchpresenter.strings.generated.resources.line_navigation_hint
@@ -373,6 +375,7 @@ internal fun SongsTabController.SongEditorDialogs() {
     val onChordsVisibleChange: (Boolean) -> Unit = { visible ->
         onSettingsChange { s -> s.copy(songSettings = s.songSettings.copy(editorShowChords = visible)) }
     }
+    val save = rememberSongSaveTarget()
 
     // Edit Song Dialog — pure UI dialog state is fine here
     songEditor(
@@ -389,17 +392,21 @@ internal fun SongsTabController.SongEditorDialogs() {
                 viewModel.editInBackground({ applyBackgroundToSongbook(songbook, background, lowerThirdBackground) })
             },
             languageNames = songLanguageNames,
+            saveError = dialogs.saveError,
             onDismiss = { dialogs.closeEditor() },
             onSave = { updatedSong, tuning ->
                 dialogs.editing?.let { oldSong ->
                     val wasLive = isPresenting && live.songId == oldSong.songId
-                    viewModel.editInBackground({ updateSong(oldSong, updatedSong) }) { success ->
+                    val folder = save.folder()
+                    viewModel.editInBackground({ updateSong(oldSong, updatedSong, folder) }) { success ->
                         if (success) {
                             UsageEvents.record(UsageEvent.SONG_EDITED)
                             onSettingsChange { s -> s.withTuning(updatedSong.songId, tuning) }
                             dialogs.closeEditor()
                             dialogs.closeEditor()
                             if (wasLive) sendEditedSongToPresenter(updatedSong, tuning)
+                        } else {
+                            save.failed()
                         }
                     }
                 }
@@ -432,15 +439,19 @@ internal fun SongsTabController.SongEditorDialogs() {
             typicalSeconds = dialogs.editing?.let(typicalSongSeconds),
             onChordsVisibleChange = onChordsVisibleChange,
             languageNames = songLanguageNames,
+            saveError = dialogs.saveError,
             onDismiss = { dialogs.closeNew() },
             onSave = { newSong, tuning ->
-                viewModel.editInBackground({ createSong(newSong) }) { success ->
+                val folder = save.folder()
+                viewModel.editInBackground({ createSong(newSong, folder) }) { success ->
                     if (success) {
                         onSettingsChange { s ->
                             val remembered = s.copy(newSongSongbook = newSong.songbook)
                             if (tuning != SongTuning()) remembered.withTuning(newSong.songId, tuning) else remembered
                         }
                         dialogs.closeNew()
+                    } else {
+                        save.failed()
                     }
                 }
             },
@@ -492,4 +503,29 @@ internal fun SongsTabController.DeleteSongDialog() {
             )
         }
     }
+}
+
+/** Where the editor's Save writes, and what it says when that fails. */
+internal class SongSaveTarget(val folder: () -> String, val failed: () -> Unit)
+
+/**
+ * The songs folder a Save writes into. With none chosen in Settings yet, [defaultSongsFolder] is
+ * chosen for it -- and kept, so the library is then read from where the song went. A Save that does
+ * not go through leaves the editor open with the reason in its footer.
+ */
+@Composable
+internal fun SongsTabController.rememberSongSaveTarget(): SongSaveTarget {
+    val chosen = appSettings.songSettings.storageDirectory
+    val folder = chosen.ifBlank { remember { defaultSongsFolder() } }
+    val failedText = stringResource(Res.string.song_save_failed, folder)
+    val remoteText = stringResource(Res.string.song_save_remote)
+    return SongSaveTarget(
+        folder = {
+            if (chosen.isBlank()) {
+                onSettingsChange { s -> s.copy(songSettings = s.songSettings.copy(storageDirectory = folder)) }
+            }
+            folder
+        },
+        failed = { dialogs.saveError = if (viewModel.remoteModeActive) remoteText else failedText },
+    )
 }

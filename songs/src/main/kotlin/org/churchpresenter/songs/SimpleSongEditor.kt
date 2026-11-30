@@ -28,6 +28,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.testTag
@@ -36,6 +37,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.DialogModalityType
 import androidx.compose.ui.window.DialogWindow
 import org.churchpresenter.core.models.songs.LyricSection
 import org.churchpresenter.core.models.songs.SongItem
@@ -74,6 +76,7 @@ import org.jetbrains.compose.resources.stringResource
  *
  * [onUseFullEditor] hands the song as typed so far to the full editor, so switching keeps the edit.
  */
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 fun SimpleSongEditorDialog(
     isVisible: Boolean,
@@ -85,6 +88,8 @@ fun SimpleSongEditorDialog(
     onDismiss: () -> Unit,
     onSave: (SongItem) -> Unit,
     onUseFullEditor: (SongItem) -> Unit,
+    /** Why the last Save did not go through, shown beside the buttons; null when it did. */
+    saveError: String? = null,
     windowContent: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
 ) {
     if (!isVisible || song == null) return
@@ -93,10 +98,13 @@ fun SimpleSongEditorDialog(
         state = rememberCenteredDialogState(LocalMainWindowState.current, 1040.dp, 760.dp),
         title = if (isNewSong) stringResource(Res.string.new_song) else stringResource(Res.string.edit_song),
         resizable = true,
+        // Above the main window but not blocking it, as the full editor is.
+        modalityType = DialogModalityType.Modeless,
     ) {
         windowContent {
             SimpleSongEditorContent(
                 song, songbooks, existingSongs, isNewSong, theme, isVisible, onDismiss, onSave, onUseFullEditor,
+                saveError = saveError,
             )
         }
     }
@@ -114,6 +122,7 @@ fun SimpleSongEditorContent(
     onDismiss: () -> Unit,
     onSave: (SongItem) -> Unit,
     onUseFullEditor: (SongItem) -> Unit,
+    saveError: String? = null,
 ) {
     val state = remember(isVisible, song) { SimpleSongState(song) }
     val duplicates = remember(existingSongs) { SongDuplicateIndex(existingSongs) }
@@ -136,6 +145,7 @@ fun SimpleSongEditorContent(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 SimpleSongFooter(
                     slideCount = slides.size,
+                    saveError = saveError,
                     saveEnabled = !isDuplicate && (!isNewSong || state.title.isNotBlank()),
                     onUseFullEditor = { onUseFullEditor(state.toSongItem()) },
                     onDismiss = onDismiss,
@@ -295,6 +305,7 @@ private fun SlideCard(position: Int, label: String, lines: List<String>) {
 @Composable
 private fun SimpleSongFooter(
     slideCount: Int,
+    saveError: String?,
     saveEnabled: Boolean,
     onUseFullEditor: () -> Unit,
     onDismiss: () -> Unit,
@@ -312,12 +323,7 @@ private fun SimpleSongFooter(
         GhostButton(shape = AppShape(9.dp), onClick = onUseFullEditor) {
             Text(stringResource(Res.string.simple_editor_full_editor))
         }
-        Text(
-            text = stringResource(Res.string.simple_editor_slide_count, slideCount),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.weight(1f),
-        )
+        FooterMessage(stringResource(Res.string.simple_editor_slide_count, slideCount), saveError)
         GhostButton(shape = AppShape(9.dp), onClick = onDismiss) {
             Text(stringResource(Res.string.cancel))
         }
