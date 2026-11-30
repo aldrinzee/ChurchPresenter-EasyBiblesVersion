@@ -44,6 +44,8 @@ fun SongsTab(
     appSettings: AppSettings,
     /** How long a song usually stays on screen here, measured -- see `LiveDurationLog`. */
     typicalSongSeconds: (SongItem) -> Int? = { null },
+    /** Asks for the songs folder when Save finds none set; the platform's folder chooser by default. */
+    chooseSongsFolder: suspend (title: String) -> String? = ::chooseFolderNatively,
     /**
      * The song that has just gone live from this tab -- which is where songs are actually
      * presented from, rather than from a schedule row. The app records it for the usage report
@@ -108,6 +110,7 @@ fun SongsTab(
     controller.onAddToSchedule = onAddToSchedule
     controller.onPresenting = onPresenting
     controller.typicalSongSeconds = typicalSongSeconds
+    controller.chooseSongsFolder = chooseSongsFolder
     controller.playCounts = playCounts
     controller.songEditor = songEditor
     controller.density = density

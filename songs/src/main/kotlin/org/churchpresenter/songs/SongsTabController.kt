@@ -46,6 +46,9 @@ internal class SongsTabController(
     var onAddToSchedule by mutableStateOf<AddSongToSchedule?>(null)
     var onPresenting by mutableStateOf<(Presenting) -> Unit>({})
     var typicalSongSeconds by mutableStateOf<(SongItem) -> Int?>({ null })
+
+    /** Asks for the songs folder -- a native folder chooser; null when it was cancelled. */
+    var chooseSongsFolder: suspend (title: String) -> String? = ::chooseFolderNatively
     var playCounts by mutableStateOf<SongPlayCounts?>(null)
     var songEditor by mutableStateOf<@Composable (SongEditorRequest) -> Unit>({})
     var density by mutableStateOf(Density(1f))

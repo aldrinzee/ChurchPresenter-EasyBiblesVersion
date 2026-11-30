@@ -1,17 +1,15 @@
 package org.churchpresenter.songs
 
 import org.churchpresenter.diagnostics.Log
-import java.io.File
+import org.churchpresenter.sharedui.filechooser.FileChooser
+import kotlin.io.path.absolutePathString
 import java.io.IOException
 
 internal const val SONG_SAVE_LOG_TAG = "Songs"
 
-/**
- * Where songs are written when no songs folder has been chosen in Settings: without one, Save had
- * nowhere to put a song and quietly did nothing.
- */
-fun defaultSongsFolder(home: String = System.getProperty("user.home").orEmpty()): String =
-    File(File(home, "Documents"), "ChurchPresenter Songs").absolutePath
+/** The platform's folder chooser, titled [title]; null when it was cancelled. */
+suspend fun chooseFolderNatively(title: String): String? =
+    FileChooser.platformInstance.chooseSingle(null, emptyList(), title, selectDirectory = true)?.absolutePathString()
 
 /** [save], with an I/O failure logged rather than swallowed, and any failure reported as false. */
 internal inline fun savingSong(save: () -> Boolean): Boolean = try {

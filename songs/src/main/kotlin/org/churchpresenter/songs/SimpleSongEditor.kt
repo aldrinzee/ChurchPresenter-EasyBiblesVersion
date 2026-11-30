@@ -90,6 +90,8 @@ fun SimpleSongEditorDialog(
     onUseFullEditor: (SongItem) -> Unit,
     /** Why the last Save did not go through, shown beside the buttons; null when it did. */
     saveError: String? = null,
+    /** Set while Save waits for a songs folder: the warning asking for one. */
+    folderPrompt: SongsFolderPrompt? = null,
     windowContent: @Composable (content: @Composable () -> Unit) -> Unit = { it() },
 ) {
     if (!isVisible || song == null) return
@@ -107,6 +109,7 @@ fun SimpleSongEditorDialog(
                 saveError = saveError,
             )
         }
+        SongsFolderPromptDialog(folderPrompt)
     }
 }
 

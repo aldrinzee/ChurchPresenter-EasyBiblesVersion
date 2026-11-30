@@ -1,5 +1,6 @@
 package org.churchpresenter.songs
 
+import kotlinx.coroutines.launch
 import org.churchpresenter.settings.withPanelLanguageShown
 import org.churchpresenter.sharedui.models.Presenting
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -23,6 +24,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import kotlinx.coroutines.flow.first
@@ -39,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import org.churchpresenter.strings.generated.resources.Res
 import org.churchpresenter.strings.generated.resources.all_song_books
 import org.churchpresenter.strings.generated.resources.contains
+import org.churchpresenter.strings.generated.resources.song_folder_choose_title
 import org.churchpresenter.strings.generated.resources.song_save_failed
 import org.churchpresenter.strings.generated.resources.song_save_remote
 import org.churchpresenter.strings.generated.resources.exact_match
@@ -393,11 +396,12 @@ internal fun SongsTabController.SongEditorDialogs() {
             },
             languageNames = songLanguageNames,
             saveError = dialogs.saveError,
+            folderPrompt = save.prompt.takeIf { dialogs.folderPrompt && dialogs.editing != null },
             onDismiss = { dialogs.closeEditor() },
             onSave = { updatedSong, tuning ->
                 dialogs.editing?.let { oldSong ->
                     val wasLive = isPresenting && live.songId == oldSong.songId
-                    val folder = save.folder()
+                    save.run { folder ->
                     viewModel.editInBackground({ updateSong(oldSong, updatedSong, folder) }) { success ->
                         if (success) {
                             UsageEvents.record(UsageEvent.SONG_EDITED)
@@ -408,6 +412,7 @@ internal fun SongsTabController.SongEditorDialogs() {
                         } else {
                             save.failed()
                         }
+                    }
                     }
                 }
             },
@@ -440,9 +445,10 @@ internal fun SongsTabController.SongEditorDialogs() {
             onChordsVisibleChange = onChordsVisibleChange,
             languageNames = songLanguageNames,
             saveError = dialogs.saveError,
+            folderPrompt = save.prompt.takeIf { dialogs.folderPrompt && dialogs.creatingNew },
             onDismiss = { dialogs.closeNew() },
             onSave = { newSong, tuning ->
-                val folder = save.folder()
+                save.run { folder ->
                 viewModel.editInBackground({ createSong(newSong, folder) }) { success ->
                     if (success) {
                         onSettingsChange { s ->
@@ -453,6 +459,7 @@ internal fun SongsTabController.SongEditorDialogs() {
                     } else {
                         save.failed()
                     }
+                }
                 }
             },
         )
@@ -505,27 +512,51 @@ internal fun SongsTabController.DeleteSongDialog() {
     }
 }
 
-/** Where the editor's Save writes, and what it says when that fails. */
-internal class SongSaveTarget(val folder: () -> String, val failed: () -> Unit)
+/** Where the editor's Save writes, what it asks when there is nowhere yet, and what it says on failure. */
+internal class SongSaveTarget(
+    val run: (save: (folder: String) -> Unit) -> Unit,
+    val failed: () -> Unit,
+    val prompt: SongsFolderPrompt,
+)
 
 /**
- * The songs folder a Save writes into. With none chosen in Settings yet, [defaultSongsFolder] is
- * chosen for it -- and kept, so the library is then read from where the song went. A Save that does
- * not go through leaves the editor open with the reason in its footer.
+ * The songs folder a Save writes into. With none chosen in Settings yet, nothing is written: the
+ * editor warns that one has to be set first and offers to choose it, and the Save goes ahead once
+ * it has been -- the folder chosen is kept as the songs folder in Settings. A Save that does not go
+ * through leaves the editor open with the reason in its footer.
  */
 @Composable
 internal fun SongsTabController.rememberSongSaveTarget(): SongSaveTarget {
     val chosen = appSettings.songSettings.storageDirectory
-    val folder = chosen.ifBlank { remember { defaultSongsFolder() } }
-    val failedText = stringResource(Res.string.song_save_failed, folder)
+    val failedText = stringResource(Res.string.song_save_failed, chosen)
     val remoteText = stringResource(Res.string.song_save_remote)
+    val chooserTitle = stringResource(Res.string.song_folder_choose_title)
+    val scope = rememberCoroutineScope()
+    val pending = remember { arrayOfNulls<(String) -> Unit>(1) }
     return SongSaveTarget(
-        folder = {
-            if (chosen.isBlank()) {
-                onSettingsChange { s -> s.copy(songSettings = s.songSettings.copy(storageDirectory = folder)) }
+        run = { save ->
+            if (chosen.isNotBlank()) {
+                save(chosen)
+            } else {
+                pending[0] = save
+                dialogs.folderPrompt = true
             }
-            folder
         },
         failed = { dialogs.saveError = if (viewModel.remoteModeActive) remoteText else failedText },
+        prompt = SongsFolderPrompt(
+            onChoose = {
+                scope.launch {
+                    val folder = chooseSongsFolder(chooserTitle) ?: return@launch
+                    onSettingsChange { s -> s.copy(songSettings = s.songSettings.copy(storageDirectory = folder)) }
+                    dialogs.folderPrompt = false
+                    pending[0]?.invoke(folder)
+                    pending[0] = null
+                }
+            },
+            onCancel = {
+                dialogs.folderPrompt = false
+                pending[0] = null
+            },
+        ),
     )
 }

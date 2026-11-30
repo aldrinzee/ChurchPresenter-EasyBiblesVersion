@@ -5020,4 +5020,8 @@
     <string name="setting_field_zone_styles">Zone styles</string>
     <string name="song_save_failed">The song could not be saved in %1$s. Check that the folder exists and that you can write to it.</string>
     <string name="song_save_remote">Songs cannot be saved here while this computer follows another one's song library.</string>
+    <string name="song_folder_needed_title">Set your songs folder first</string>
+    <string name="song_folder_needed">This song cannot be saved yet: no songs folder has been set. Songs are kept as files in that folder, so it has to be chosen before any song can be saved. Choose the folder now and the song will be saved into it. You can change it later in Settings, System.</string>
+    <string name="song_folder_choose">Choose folder…</string>
+    <string name="song_folder_choose_title">Choose your songs folder</string>
 </resources>

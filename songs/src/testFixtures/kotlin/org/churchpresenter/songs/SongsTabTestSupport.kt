@@ -188,6 +188,8 @@ fun songsTab(
     onInstanceLinkSendSongSection: ((number: String, section: Int, lineIndex: Int) -> Unit)? = null,
     /** How long a song usually stays on screen, as the app measures it. */
     typicalSongSeconds: (SongItem) -> Int? = { null },
+    /** What the folder chooser answers when Save asks for a songs folder; cancelled by default. */
+    chooseSongsFolder: suspend (title: String) -> String? = { null },
     /** Settings to compose with in place of the built ones, once a test sets it. */
     settingsOverride: MutableState<AppSettings?> = mutableStateOf(null),
     /**
@@ -277,6 +279,7 @@ fun songsTab(
                             onInstanceLinkSendProject = onInstanceLinkSendProject,
                             onInstanceLinkSendSongSection = onInstanceLinkSendSongSection,
                             typicalSongSeconds = typicalSongSeconds,
+                            chooseSongsFolder = chooseSongsFolder,
                             selectedSongItem = scheduleSelection.value,
                             selectedSongItemVersion = scheduleSelectionVersion.value,
                             selectedSongItemAction = scheduleAction.value,

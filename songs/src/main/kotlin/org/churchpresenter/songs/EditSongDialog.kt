@@ -110,6 +110,8 @@ fun EditSongDialog(
     onUseSimpleEditor: ((SongItem) -> Unit)? = null,
     /** Why the last Save did not go through, shown beside the buttons; null when it did. */
     saveError: String? = null,
+    /** Set while Save waits for a songs folder: the warning asking for one. */
+    folderPrompt: SongsFolderPrompt? = null,
 ) {
     if (!isVisible || song == null) return
 
@@ -146,6 +148,7 @@ fun EditSongDialog(
                 saveError = saveError,
             )
         }
+        SongsFolderPromptDialog(folderPrompt)
     }
 }
 

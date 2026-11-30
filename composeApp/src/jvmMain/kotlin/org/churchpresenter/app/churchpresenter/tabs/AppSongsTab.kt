@@ -60,6 +60,7 @@ fun AppSongEditor(
             onSave = { saved -> request.onSave(saved, request.tuning) },
             onUseFullEditor = { typed -> switchEditor(simple = false, typed) },
             saveError = request.saveError,
+            folderPrompt = request.folderPrompt,
             windowContent = { content -> GuideSpotlightHost(Modifier.fillMaxSize()) { content() } },
         )
         return
@@ -86,6 +87,7 @@ fun AppSongEditor(
         windowContent = { content -> GuideSpotlightHost(Modifier.fillMaxSize()) { content() } },
         onUseSimpleEditor = { typed -> switchEditor(simple = true, typed) },
         saveError = request.saveError,
+        folderPrompt = request.folderPrompt,
     )
 }
 
