@@ -211,7 +211,8 @@ internal fun MainWindowScope.ToolWindows() {
                 theme = theme,
                 initialTab = converterInitialTab,
                 initialSongSource = converterInitialSource,
-                onClose = { showConverterWindow = false }
+                onClose = { showConverterWindow = false },
+                songsDirectory = appSettings.songSettings.storageDirectory,
             )
         }
         if (showSongLibraryWindow) {

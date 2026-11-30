@@ -80,6 +80,8 @@ fun ConverterWindow(
     initialTab: Int = ConverterTab.BIBLES,
     initialSongSource: String? = null,
     onClose: () -> Unit,
+    /** The song library folder, where an EasyWorship import offers to put its song book. */
+    songsDirectory: String = "",
     /** The window it opens in -- see [ToolWindowFrame]. */
     frame: ToolWindowFrame = appToolWindowFrame,
 ) {
@@ -96,6 +98,7 @@ fun ConverterWindow(
                 initialTab = initialTab,
                 initialSongSource = initialSongSource,
                 onConverted = { sourceId -> converterEvent(sourceId)?.let { UsageEvents.record(it) } },
+                songsDirectory = songsDirectory,
             )
         }
     }

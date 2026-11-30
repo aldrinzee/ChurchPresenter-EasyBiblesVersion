@@ -19,6 +19,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,6 +72,8 @@ fun App(
     /** A [SongSources] id for the Songs tab to open on; a hidden or unknown one opens the default. */
     initialSongSource: String? = null,
     onConverted: (sourceId: String) -> Unit = {},
+    /** ChurchPresenter's song library folder, where an import offers to put its song book; blank standalone. */
+    songsDirectory: String = "",
 ) {
     var selectedTab by remember { mutableStateOf(initialTab) }
     val tabs = listOf(Strings.tabBibles, Strings.tabSongs, Strings.tabDuplicates, Strings.tabRename, Strings.tabAlias)
@@ -82,7 +85,9 @@ fun App(
 
             when (selectedTab) {
                 0 -> BibleConverterTab(onConverted)
-                1 -> SongsTab(onConverted, initialSongSource)
+                1 -> CompositionLocalProvider(LocalSongLibraryDirectory provides songsDirectory) {
+                    SongsTab(onConverted, initialSongSource)
+                }
                 2 -> DuplicateFinderTab()
                 3 -> BulkRenameTab()
                 4 -> SongAliasTab()

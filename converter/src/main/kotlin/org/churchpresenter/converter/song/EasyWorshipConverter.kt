@@ -91,6 +91,15 @@ object EasyWorshipConverter {
             return SongConversionResult(emptyList(), listOf("${input.name}: ${error.message}"))
         }
         if (songs.isEmpty()) return SongConversionResult(emptyList(), listOf("No songs in ${input.name}"))
+        return write(songs, outputDir)
+    }
+
+    /**
+     * Writes [songs] -- all of a library or the ones picked from it -- into [outputDir], one `.song`
+     * file each, numbering any titles that repeat so none overwrites another.
+     */
+    fun write(songs: List<EasyWorshipSong>, outputDir: File): SongConversionResult {
+        outputDir.mkdirs()
         val taken = mutableSetOf<String>()
         val written = songs.map { song ->
             val parsed = ParsedSong(song.title, song.author, song.copyright, sections = song.sections)
